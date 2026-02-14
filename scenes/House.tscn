@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dys0y3el3tpv5"]
+
+[ext_resource type="Script" uid="uid://dw7aq34cy4ko1" path="res://scripts/photo_house.gd" id="1_photo_house_script"]
+[ext_resource type="Texture2D" uid="uid://bdcyvtffh8x00" path="res://assets/house.png" id="2_8twys"]
+
+[sub_resource type="Gradient" id="Gradient_light"]
+colors = PackedColorArray(1, 0.8, 0.47, 0.6, 1, 0.55, 0.22, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_light"]
+gradient = SubResource("Gradient_light")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="House" type="Node2D" unique_id=1893885846]
+script = ExtResource("1_photo_house_script")
+
+[node name="HouseSprite" type="Sprite2D" parent="." unique_id=238924303]
+texture_filter = 1
+position = Vector2(0, -420)
+scale = Vector2(0.546875, 0.546875)
+texture = ExtResource("2_8twys")
+
+[node name="WarmLight" type="PointLight2D" parent="." unique_id=1774639135]
+visible = false
+position = Vector2(1, -442)
+color = Color(1, 0.74, 0.43, 1)
+energy = 1.15
+texture = SubResource("GradientTexture2D_light")
+texture_scale = 4.4
