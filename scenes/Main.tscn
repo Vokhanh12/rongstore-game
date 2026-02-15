@@ -4,14 +4,52 @@
 [ext_resource type="Script" uid="uid://cd31b8mrhdfo6" path="res://scripts/main.gd" id="2_main_script"]
 [ext_resource type="Texture2D" uid="uid://b6s2kxkxg8rvl" path="res://assets/roadwalk.png" id="3_c01mt"]
 [ext_resource type="Script" uid="uid://c5gmekvk5s7dx" path="res://scripts/rain_controller.gd" id="3_rain_controller"]
-[ext_resource type="Shader" uid="uid://bjxhj7heixkbm" path="res://shaders/wet_reflection.gdshader" id="5_reflection_shader"]
 [ext_resource type="Shader" uid="uid://b0fw8cnmmkjp5" path="res://shaders/fullscreen_rain.gdshader" id="6_fullscreen_rain_shader"]
+[ext_resource type="Texture2D" uid="uid://bu40nksn1e1aa" path="res://assets/tree_0.png" id="8_tree0"]
+[ext_resource type="Texture2D" uid="uid://b8obtxr24hstj" path="res://assets/tree_1.png" id="9_tree1"]
+[ext_resource type="Shader" uid="uid://d3x62olve8qo8" path="res://shaders/tree_wind_sprite.gdshader" id="10_tree_wind"]
+[ext_resource type="Texture2D" uid="uid://bf15gjhp7fac" path="res://assets/green_hedge.png" id="11_hedge"]
+[ext_resource type="Texture2D" uid="uid://dqpt66kunavys" path="res://assets/forest_edge.png" id="12_forest_edge"]
+[ext_resource type="Texture2D" uid="uid://dxw7hcbelke37" path="res://assets/awning.png" id="13_awning"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_reflection_overlay"]
-shader = ExtResource("5_reflection_shader")
-shader_parameter/fade_strength = 0.84
-shader_parameter/ripple_strength = 0.014
-shader_parameter/tint = Color(0.03, 0.07, 0.1, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_forest_edge"]
+shader = ExtResource("10_tree_wind")
+shader_parameter/sway_strength = 1.4
+shader_parameter/sway_speed = 0.85
+shader_parameter/sway_frequency = 7.8
+shader_parameter/phase = 2.1
+shader_parameter/trunk_lock = 0.5
+shader_parameter/flutter_strength = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tree_right"]
+shader = ExtResource("10_tree_wind")
+shader_parameter/sway_strength = 3.6
+shader_parameter/sway_speed = 1.0
+shader_parameter/sway_frequency = 6.4
+shader_parameter/phase = 1.8
+shader_parameter/trunk_lock = 0.2
+shader_parameter/flutter_strength = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tree_left"]
+shader = ExtResource("10_tree_wind")
+shader_parameter/sway_strength = 3.2
+shader_parameter/sway_speed = 1.1
+shader_parameter/sway_frequency = 6.1
+shader_parameter/phase = 0.4
+shader_parameter/trunk_lock = 0.2
+shader_parameter/flutter_strength = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hedge"]
+shader = ExtResource("10_tree_wind")
+shader_parameter/sway_strength = 1.8
+shader_parameter/sway_speed = 0.9
+shader_parameter/sway_frequency = 7.2
+shader_parameter/phase = 1.2
+shader_parameter/trunk_lock = 0.45
+shader_parameter/flutter_strength = 0.25
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone_c"]
+size = Vector2(405.88232, 48)
 
 [sub_resource type="Gradient" id="Gradient_raindrop"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -45,23 +83,45 @@ shader_parameter/size = Vector2(0.005, 0.2)
 
 [node name="Main" type="Node2D" unique_id=2043903649]
 script = ExtResource("2_main_script")
+pan_left_limit = -260.0
+pan_right_limit = 260.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=211560489]
+position = Vector2(511, 773)
 
 [node name="Sky" type="ColorRect" parent="." unique_id=2020349267]
+visible = false
 offset_right = 1024.0
 offset_bottom = 1536.0
 color = Color(0.13, 0.17, 0.21, 1)
 
 [node name="DistantClouds" type="ColorRect" parent="." unique_id=1288033145]
+visible = false
 offset_top = 120.0
 offset_right = 1024.0
 offset_bottom = 560.0
 color = Color(0.5, 0.54, 0.58, 0.17)
 
-[node name="House" parent="." unique_id=1502616321 instance=ExtResource("1_house_scene")]
-position = Vector2(512, 1410)
-scale = Vector2(1.7, 1.7)
+[node name="ForestEdge" type="Sprite2D" parent="." unique_id=1922040676]
+z_index = -1
+material = SubResource("ShaderMaterial_forest_edge")
+position = Vector2(466, 849.00006)
+scale = Vector2(1.003134, 0.35376957)
+texture = ExtResource("12_forest_edge")
+
+[node name="TreeRight" type="Sprite2D" parent="." unique_id=104712560]
+z_index = -1
+material = SubResource("ShaderMaterial_tree_right")
+position = Vector2(886.00006, 668.00006)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("9_tree1")
+
+[node name="TreeLeft" type="Sprite2D" parent="." unique_id=1093246170]
+z_index = -1
+material = SubResource("ShaderMaterial_tree_left")
+position = Vector2(-81.00003, 652)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("8_tree0")
 
 [node name="Ground" type="Node2D" parent="." unique_id=1635169625]
 
@@ -73,11 +133,29 @@ scale = Vector2(1.9365234, 1)
 texture = ExtResource("3_c01mt")
 centered = false
 
-[node name="ReflectionOverlay" type="ColorRect" parent="." unique_id=1867021082]
-material = SubResource("ShaderMaterial_reflection_overlay")
-offset_top = 1180.0
-offset_right = 1024.0
-offset_bottom = 1536.0
+[node name="GreenHedge" type="Sprite2D" parent="Ground/RoadwalkSprite" unique_id=1844112278]
+material = SubResource("ShaderMaterial_hedge")
+position = Vector2(503.09225, 958.00006)
+scale = Vector2(0.5626155, 0.34341797)
+texture = ExtResource("11_hedge")
+
+[node name="House" parent="Ground/RoadwalkSprite" unique_id=1502616321 instance=ExtResource("1_house_scene")]
+position = Vector2(524.1352, 1442.0001)
+scale = Vector2(0.87786186, 1.7)
+
+[node name="ZoneC" type="Area2D" parent="Ground/RoadwalkSprite/House" unique_id=717605174]
+position = Vector2(0, -384)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/RoadwalkSprite/House/ZoneC" unique_id=428444562]
+position = Vector2(1.7647095, -68.23532)
+scale = Vector2(1.0000002, 1.0000002)
+shape = SubResource("RectangleShape2D_zone_c")
+
+[node name="AwningSprite" type="Sprite2D" parent="Ground/RoadwalkSprite/House/ZoneC" unique_id=557233972]
+visible = false
+position = Vector2(4.117616, -66.00003)
+scale = Vector2(0.445772, 0.21023262)
+texture = ExtResource("13_awning")
 
 [node name="RainParticles" type="GPUParticles2D" parent="." unique_id=1579162317]
 position = Vector2(624, -3)
