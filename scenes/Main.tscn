@@ -10,7 +10,10 @@
 [ext_resource type="Shader" uid="uid://d3x62olve8qo8" path="res://shaders/tree_wind_sprite.gdshader" id="10_tree_wind"]
 [ext_resource type="Texture2D" uid="uid://bf15gjhp7fac" path="res://assets/green_hedge.png" id="11_hedge"]
 [ext_resource type="Texture2D" uid="uid://dqpt66kunavys" path="res://assets/forest_edge.png" id="12_forest_edge"]
-[ext_resource type="Texture2D" uid="uid://dxw7hcbelke37" path="res://assets/awning.png" id="13_awning"]
+[ext_resource type="Texture2D" uid="uid://chb66npms6exm" path="res://assets/awning.png" id="13_awning"]
+[ext_resource type="Script" uid="uid://5htf5tk74m4j" path="res://scripts/signboard_system.gd" id="14_signboard_system"]
+[ext_resource type="Script" uid="uid://c416c2fbk64n5" path="res://scripts/inventory_system.gd" id="15_inventory_system"]
+[ext_resource type="Texture2D" uid="uid://cxka0uq2xwdyi" path="res://assets/brass_latern.png" id="16_brass_lantern"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_forest_edge"]
 shader = ExtResource("10_tree_wind")
@@ -48,8 +51,25 @@ shader_parameter/phase = 1.2
 shader_parameter/trunk_lock = 0.45
 shader_parameter/flutter_strength = 0.25
 
+[sub_resource type="Gradient" id="Gradient_night_bounce"]
+colors = PackedColorArray(0.24, 0.56, 0.92, 0.85, 0.05, 0.12, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_night_bounce"]
+gradient = SubResource("Gradient_night_bounce")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zone_c"]
-size = Vector2(405.88232, 48)
+size = Vector2(333.5294, 61.176437)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone_g"]
+size = Vector2(35.294113, 60.99997)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_lantern_glow"]
+blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_raindrop"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -86,21 +106,25 @@ script = ExtResource("2_main_script")
 pan_left_limit = -260.0
 pan_right_limit = 260.0
 
+[node name="SignboardSystem" type="Node" parent="." unique_id=996552101]
+script = ExtResource("14_signboard_system")
+
+[node name="InventorySystem" type="Node" parent="." unique_id=1710992111]
+script = ExtResource("15_inventory_system")
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=211560489]
 position = Vector2(511, 773)
 
 [node name="Sky" type="ColorRect" parent="." unique_id=2020349267]
-visible = false
 offset_right = 1024.0
 offset_bottom = 1536.0
-color = Color(0.13, 0.17, 0.21, 1)
+color = Color(0.05, 0.07, 0.1, 1)
 
 [node name="DistantClouds" type="ColorRect" parent="." unique_id=1288033145]
-visible = false
 offset_top = 120.0
 offset_right = 1024.0
 offset_bottom = 560.0
-color = Color(0.5, 0.54, 0.58, 0.17)
+color = Color(0.16, 0.19, 0.22, 0.22)
 
 [node name="ForestEdge" type="Sprite2D" parent="." unique_id=1922040676]
 z_index = -1
@@ -126,6 +150,7 @@ texture = ExtResource("8_tree0")
 [node name="Ground" type="Node2D" parent="." unique_id=1635169625]
 
 [node name="RoadwalkSprite" type="Sprite2D" parent="Ground" unique_id=1441204479]
+modulate = Color(0.36, 0.4, 0.45, 1)
 z_index = 1
 texture_filter = 1
 position = Vector2(-519, 0)
@@ -143,11 +168,18 @@ texture = ExtResource("11_hedge")
 position = Vector2(524.1352, 1442.0001)
 scale = Vector2(0.87786186, 1.7)
 
+[node name="NightHouseBounceLight" type="PointLight2D" parent="Ground/RoadwalkSprite/House" unique_id=640551284]
+position = Vector2(-6, -248)
+color = Color(0.3, 0.48, 0.62, 1)
+energy = 0.42
+texture = SubResource("GradientTexture2D_night_bounce")
+texture_scale = 3.4
+
 [node name="ZoneC" type="Area2D" parent="Ground/RoadwalkSprite/House" unique_id=717605174]
 position = Vector2(0, -384)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/RoadwalkSprite/House/ZoneC" unique_id=428444562]
-position = Vector2(1.7647095, -68.23532)
+position = Vector2(1.4706116, -59.52945)
 scale = Vector2(1.0000002, 1.0000002)
 shape = SubResource("RectangleShape2D_zone_c")
 
@@ -156,6 +188,34 @@ visible = false
 position = Vector2(4.117616, -66.00003)
 scale = Vector2(0.445772, 0.21023262)
 texture = ExtResource("13_awning")
+
+[node name="ZoneG" type="Area2D" parent="Ground/RoadwalkSprite/House" unique_id=1370876022]
+position = Vector2(-170, -44)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground/RoadwalkSprite/House/ZoneG" unique_id=1614541212]
+position = Vector2(-12.9412155, -399.4412)
+scale = Vector2(1.0000002, 1.0000002)
+shape = SubResource("RectangleShape2D_zone_g")
+debug_color = Color(0.92434984, 0.16088003, 0.5580102, 0.41960785)
+
+[node name="BrassLanternSprite" type="Sprite2D" parent="Ground/RoadwalkSprite/House/ZoneG" unique_id=1431574739]
+visible = false
+texture = ExtResource("16_brass_lantern")
+
+[node name="BrassLanternLight" type="PointLight2D" parent="Ground/RoadwalkSprite/House/ZoneG" unique_id=1646832781]
+visible = false
+position = Vector2(0, -12)
+color = Color(1, 0.76, 0.36, 1)
+energy = 0.9
+texture = SubResource("GradientTexture2D_night_bounce")
+texture_scale = 1.8
+
+[node name="NightRoadBounceLight" type="PointLight2D" parent="Ground/RoadwalkSprite" unique_id=514930820]
+position = Vector2(526, 1468)
+color = Color(0.22, 0.42, 0.58, 1)
+energy = 0.3
+texture = SubResource("GradientTexture2D_night_bounce")
+texture_scale = 5.2
 
 [node name="RainParticles" type="GPUParticles2D" parent="." unique_id=1579162317]
 position = Vector2(624, -3)
@@ -171,7 +231,38 @@ script = ExtResource("3_rain_controller")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1043301121]
 
+[node name="TimeControls" type="PanelContainer" parent="CanvasLayer" unique_id=770230114]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 428.0
+offset_bottom = 72.0
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="CanvasLayer/TimeControls" unique_id=1220994148]
+layout_mode = 2
+
+[node name="BtnMorning" type="Button" parent="CanvasLayer/TimeControls/Buttons" unique_id=661580688]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "Sang"
+
+[node name="BtnNoon" type="Button" parent="CanvasLayer/TimeControls/Buttons" unique_id=1247559794]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "Trua"
+
+[node name="BtnAfternoon" type="Button" parent="CanvasLayer/TimeControls/Buttons" unique_id=596766473]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "Chieu"
+
+[node name="BtnNight" type="Button" parent="CanvasLayer/TimeControls/Buttons" unique_id=204909260]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "Toi"
+
 [node name="FullscreenRain" type="ColorRect" parent="CanvasLayer" unique_id=1145492405]
+modulate = Color(0.7, 0.74, 0.78, 0.85)
 material = SubResource("ShaderMaterial_fullscreen_rain")
 anchors_preset = 15
 anchor_right = 1.0
